@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Personal Tutor - Learn Smarter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            height: calc(100vh - 40px);
+            display: grid;
+            grid-template-columns: 300px 1fr 350px;
+            gap: 20px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .brand-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .brand h1 {
+            font-size: 24px;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .brand p {
+            font-size: 13px;
+            color: #718096;
+        }
+
+        .menu {
+            flex: 1;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        .menu-item:hover {
+            background: #f7fafc;
+            transform: translateX(5px);
+        }
+
+        .menu-item.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .menu-icon {
+            font-size: 24px;
+        }
+
+        .quick-stats {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+            margin-top: auto;
+        }
+
+        .quick-stats h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .stat-value {
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        /* Main Chat Area */
+        .chat-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 25px 30px;
+            color: white;
+        }
+
+        .chat-header h2 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .chat-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            background: linear-gradient(to bottom, #f9fafb, #ffffff);
+        }
+
+        .message {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .bot-avatar {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+        }
+
+        .user-avatar {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .message-bubble {
+            max-width: 75%;
+            padding: 18px 22px;
+            border-radius: 18px;
+            line-height: 1.6;
+            font-size: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .message.bot .message-bubble {
+            background: white;
+            color: #2d3748;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message.user .message-bubble {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 6px;
+            padding: 15px;
+        }
+
+        .typing-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #cbd5e0;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .input-container {
+            padding: 25px 30px;
+            background: white;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: none;
+            transition: all 0.3s;
+            max-height: 120px;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .send-button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .send-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .send-button:active {
+            transform: translateY(0);
+        }
+
+        .send-button:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Dashboard Panel */
+        .dashboard-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow-y: auto;
+        }
+
+        .dashboard-panel h2 {
+            font-size: 22px;
+            color: #2d3748;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 25px;
+            border-radius: 15px;
+            color: white;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .progress-card h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+
+        .progress-number {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar-container {
+            background: rgba(255, 255, 255, 0.3);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: white;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .info-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s;
+        }
+
+        .info-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.1);
+        }
+
+        .info-card h3 {
+            font-size: 16px;
+            color: #2d3748;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .subject-tag {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            margin: 4px;
+        }
+
+        .tag-math {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .tag-science {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .tag-english {
+            background: #f3e8ff;
+            color: #6b21a8;
+        }
+
+        .tag-history {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .tag-programming {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .tag-general {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #718096;
+            font-size: 14px;
+            padding: 20px;
+        }
+
+        .subject-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .subject-list-item:last-child {
+            border-bottom: none;
+        }
+
+        .subject-count {
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        /* Hidden Views */
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .app-container {
+                grid-template-columns: 250px 1fr;
+            }
+
+            .dashboard-panel {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .message-bubble {
+                max-width: 85%;
+            }
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e0;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a0aec0;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">🎓</div>
+                <h1>AI Tutor</h1>
+                <p>Your Personal Learning Assistant</p>
+            </div>
+
+            <div class="menu">
+                <div class="menu-item active" onclick="switchView('chat')">
+                    <span class="menu-icon">💬</span>
+                    <span>Chat</span>
+                </div>
+                <div class="menu-item" onclick="switchView('subjects')">
+                    <span class="menu-icon">📚</span>
+                    <span>Subjects</span>
+                </div>
+                <div class="menu-item" onclick="switchView('progress')">
+                    <span class="menu-icon">📊</span>
+                    <span>Progress</span>
+                </div>
+                <div class="menu-item" onclick="switchView('resources')">
+                    <span class="menu-icon">🎯</span>
+                    <span>Resources</span>
+                </div>
+            </div>
+
+            <div class="quick-stats">
+                <h3>Today's Stats</h3>
+                <div class="stat-row">
+                    <span>Questions</span>
+                    <span class="stat-value" id="sidebarQuestions">0</span>
+                </div>
+                <div class="stat-row">
+                    <span>Subjects</span>
+                    <span class="stat-value" id="sidebarSubjects">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Chat Container -->
+        <div class="chat-container">
+            <div class="chat-header">
+                <h2>Learning Session</h2>
+                <p>Ask me anything - I'm here to help you understand!</p>
+            </div>
+
+            <div class="messages-area" id="messagesArea">
+                <div class="message bot">
+                    <div class="message-avatar bot-avatar">🤖</div>
+                    <div class="message-bubble">
+                        <strong>👋 Welcome to your AI Tutor!</strong><br><br>
+                        I'm here to help you learn and understand any subject. Here's what I can do:<br><br>
+                        • <strong>Answer homework questions</strong> in Math, Science, English, History, and more<br>
+                        • <strong>Explain complex concepts</strong> in simple terms<br>
+                        • <strong>Provide practice problems</strong> to test your knowledge<br>
+                        • <strong>Give step-by-step solutions</strong> to help you learn<br><br>
+                        What would you like to learn today? 📖
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-container">
+                <div class="input-wrapper">
+                    <textarea 
+                        id="messageInput" 
+                        class="input-field" 
+                        placeholder="Type your question here..." 
+                        rows="1"
+                        onkeypress="handleKeyPress(event)"
+                        oninput="autoResize(this)"
+                    ></textarea>
+                    <button class="send-button" onclick="sendMessage()" id="sendBtn">
+                        Send 🚀
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Panel -->
+        <div class="dashboard-panel">
+            <h2>📊 Dashboard</h2>
+
+            <div class="progress-card">
+                <h3>Learning Progress</h3>
+                <div class="progress-number" id="dashQuestions">0</div>
+                <p style="opacity: 0.9; font-size: 14px;">Questions Asked</p>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="progressBarFill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>📚 Subjects Explored</h3>
+                <div id="subjectsList" class="empty-state">
+                    Start asking questions to see your subjects!
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>⚠️ Focus Areas</h3>
+                <div id="focusAreas" class="empty-state">
+                    I'll identify areas where you need more practice.
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>🏆 Your Strengths</h3>
+                <div id="strengths" class="empty-state">
+                    Your strongest subjects will appear here!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Student profile data
+        let studentData = {
+            totalQuestions: 0,
+            subjects: {},
+            history: []
+        };
+
+        const subjectKeywords = {
+            math: ['math', 'algebra', 'geometry', 'calculus', 'equation', 'solve', 'calculate', 'number', 'fraction', 'derivative', 'integral'],
+            science: ['science', 'physics', 'chemistry', 'biology', 'experiment', 'atom', 'cell', 'energy', 'molecule', 'reaction'],
+            english: ['english', 'grammar', 'essay', 'writing', 'literature', 'poem', 'sentence', 'verb', 'noun', 'paragraph'],
+            history: ['history', 'war', 'civilization', 'century', 'empire', 'ancient', 'revolution', 'president', 'king'],
+            programming: ['code', 'programming', 'python', 'javascript', 'function', 'algorithm', 'variable', 'array', 'loop']
+        };
+
+        const subjectTags = {
+            math: 'tag-math',
+            science: 'tag-science',
+            english: 'tag-english',
+            history: 'tag-history',
+            programming: 'tag-programming',
+            general: 'tag-general'
+        };
+
+        // Auto-resize textarea
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+        }
+
+        // Switch menu views
+        function switchView(view) {
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.menu-item').classList.add('active');
+        }
+
+        // Detect subject from query
+        function detectSubject(query) {
+            const lowerQuery = query.toLowerCase();
+            for (const [subject, keywords] of Object.entries(subjectKeywords)) {
+                if (keywords.some(keyword => lowerQuery.includes(keyword))) {
+                    return subject;
+                }
+            }
+            return 'general';
+        }
+
+        // Update student profile
+        function updateProfile(subject) {
+            studentData.totalQuestions++;
+            studentData.subjects[subject] = (studentData.subjects[subject] || 0) + 1;
+            updateDashboard();
+        }
+
+        // Add message to chat
+        function addMessage(type, content) {
+            const messagesArea = document.getElementById('messagesArea');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const avatarDiv = document.createElement('div');
+            avatarDiv.className = `message-avatar ${type === 'user' ? 'user-avatar' : 'bot-avatar'}`;
+            avatarDiv.textContent = type === 'user' ? '👤' : '🤖';
+            
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = 'message-bubble';
+            bubbleDiv.innerHTML = content.replace(/\n/g, '<br>');
+            
+            messageDiv.appendChild(avatarDiv);
+            messageDiv.appendChild(bubbleDiv);
+            messagesArea.appendChild(messageDiv);
+            
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+
+        // Show typing indicator
+        function showTyping() {
+            const messagesArea = document.getElementById('messagesArea');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="message-avatar bot-avatar">🤖</div>
+                <div class="message-bubble">
+                    <div class="typing-indicator">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            messagesArea.appendChild(typingDiv);
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+
+        function removeTyping() {
+            const typing = document.getElementById('typingIndicator');
+            if (typing) typing.remove();
+        }
+
+        // Send message function
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            const sendBtn = document.getElementById('sendBtn');
+            sendBtn.disabled = true;
+            input.disabled = true;
+            
+            addMessage('user', message);
+            input.value = '';
+            input.style.height = 'auto';
+            
+            const subject = detectSubject(message);
+            updateProfile(subject);
+            
+            showTyping();
+            
+            try {
+                // Simulate API response for demo purposes
+                await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate delay
+
+                removeTyping();
+
+                // Generate mock responses based on subject
+                let mockResponse = '';
+                switch(subject) {
+                    case 'math':
+                        mockResponse = `Great question! Let's break this down step by step:\n\n1. First, identify what you're solving for\n2. Apply the relevant formula\n3. Show your work clearly\n\nFor example, if you're solving 2x + 3 = 7:\n- Subtract 3: 2x = 4\n- Divide by 2: x = 2\n\nKeep practicing - you're doing great! Try another problem: Solve 3y - 5 = 10.`;
+                        break;
+                    case 'science':
+                        mockResponse = `Excellent curiosity about science! Here's what you need to know:\n\nThe key concept here involves understanding how [topic] works. Think of it like this: [simple analogy].\n\nRemember: Science is about observation and experimentation. What other questions do you have about this topic?`;
+                        break;
+                    case 'english':
+                        mockResponse = `Wonderful work on your English skills! Let's analyze this:\n\nYour writing shows good [strength]. To improve, focus on:\n• Clear sentence structure\n• Strong vocabulary choices\n• Proper grammar usage\n\nTry writing a short paragraph about your favorite hobby using descriptive language!`;
+                        break;
+                    case 'history':
+                        mockResponse = `Fascinating historical question! This event shaped our world in important ways:\n\nKey points to remember:\n• When it happened: [time period]\n• Who was involved: [key figures]\n• Why it mattered: [impact]\n\nHistory helps us understand the present. What other time periods interest you?`;
+                        break;
+                    case 'programming':
+                        mockResponse = `Awesome coding question! Let's debug this together:\n\nThe issue might be in your [function/variable]. Here's how to fix it:\n\n\`\`\`\n// Corrected code\nconsole.log("Hello, World!");\n\`\`\`\n\nProgramming is about problem-solving. Keep experimenting with different approaches!`;
+                        break;
+                    default:
+                        mockResponse = `Thanks for your question! I'm here to help you learn and understand any subject.\n\nTo give you the best answer, could you tell me:\n• What grade level you're in?\n• What specific part is confusing you?\n\nRemember, asking questions is the first step to understanding! What else can I help with?`;
+                }
+
+                addMessage('bot', mockResponse);
+
+            } catch (error) {
+                removeTyping();
+                addMessage('bot', "I'm having trouble connecting right now. Please try again in a moment! 🔄");
+            } finally {
+                sendBtn.disabled = false;
+                input.disabled = false;
+                input.focus();
+            }
+        }
+
+        // Handle Enter key
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            // Update sidebar stats
+            document.getElementById('sidebarQuestions').textContent = studentData.totalQuestions;
+            document.getElementById('sidebarSubjects').textContent = Object.keys(studentData.subjects).length;
+            
+            // Update main dashboard
+            document.getElementById('dashQuestions').textContent = studentData.totalQuestions;
+            
+            const progress = Math.min((studentData.totalQuestions / 20) * 100, 100);
+            document.getElementById('progressBarFill').style.width = progress + '%';
+            
+            // Update subjects list
+            const subjectsList = document.getElementById('subjectsList');
+            if (Object.keys(studentData.subjects).length > 0) {
+                const sortedSubjects = Object.entries(studentData.subjects)
+                    .sort((a, b) => b[1] - a[1]);
+                
+                subjectsList.innerHTML = sortedSubjects.map(([subject, count]) => `
+                    <div class="subject-list-item">
+                        <span class="subject-tag ${subjectTags[subject]}">${subject}</span>
+                        <span class="subject-count">${count} questions</span>
+                    </div>
+                `).join('');
+            }
+            
+            // Update focus areas (least practiced)
+            const focusAreas = document.getElementById('focusAreas');
+            if (Object.keys(studentData.subjects).length >= 2) {
+                const sortedSubjects = Object.entries(studentData.subjects)
+                    .sort((a, b) => a[1] - b[1]);
+                
+                focusAreas.innerHTML = sortedSubjects.slice(0, 2).map(([subject]) => 
+                    `<span class="subject-tag ${subjectTags[subject]}">${subject}</span>`
+                ).join('');
+            }
+            
+            // Update strengths (most practiced)
+            const strengths = document.getElementById('strengths');
+            if (Object.keys(studentData.subjects).length >= 2) {
+                const sortedSubjects = Object.entries(studentData.subjects)
+                    .sort((a, b) => b[1] - a[1]);
+                
+                strengths.innerHTML = sortedSubjects.slice(0, 2).map(([subject]) => 
+                    `<span class="subject-tag ${subjectTags[subject]}">${subject}</span>`
+                ).join('');
+            }
+        }
+
+        // Focus input on load
+        window.onload = function() {
+            document.getElementById('messageInput').focus();
+        };
+    </script>
+</body>
+</html>
